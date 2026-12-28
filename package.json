@@ -1,0 +1,30 @@
+{
+  "name": "grevocab-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A daily pile of GRE, IELTS+, business and managerial vocabulary.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "test": "node --test",
+    "ios": "npm run build && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^9.0.0",
+    "@capacitor-community/text-to-speech": "^9.0.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "vite": "^8.4.6"
+  }
+}

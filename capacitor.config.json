@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.whysoseriousoni.grevocab",
+  "appName": "GreVocab",
+  "webDir": "dist",
+  "backgroundColor": "#eef2f1",
+  "ios": {
+    "contentInset": "never"
+  }
+}

@@ -1,0 +1,38 @@
+# Builds an unsigned .ipa on a free GitHub Mac. Sideloadly or AltStore signs it with your own Apple ID.
+name: iPhone app
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Build without signing
+        run: |
+          xcodebuild -version
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+      - name: Pack the .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry GreVocab.ipa Payload
+      - name: Publish on the Releases page
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release create "build-${{ github.run_number }}" GreVocab.ipa --target "$GITHUB_SHA" \
+            --title "GreVocab build ${{ github.run_number }}" \
+            --notes "Download GreVocab.ipa on your PC and install it with Sideloadly. Steps are in the README."
